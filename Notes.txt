@@ -1,0 +1,11 @@
+# Navigate into our Part 14 repository root
+cd /c/FullStack/FullStackOpen-Part-14
+
+# Create the `blogs-app` directory and scaffold the Next.js project inside it
+npx create-next-app@latest blogs-app
+
+# Step into the newly created `blogs-app` directory before running npm scripts
+cd blogs-app
+
+# Start the local server at http://localhost:3000
+npm run dev
