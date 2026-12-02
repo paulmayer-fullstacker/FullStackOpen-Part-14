@@ -14,6 +14,10 @@ export interface Blog {
   // Number of likes on the blog post.
   likes: number
 }
+
+// Structure of the data needed to create a new blog before `id` and `likes` are set.
+export type NewBlogItem = Omit<Blog, "id" | "likes">
+
 const blogs = [
   { id: 1, title: "Blog No 1", author: "User One", url: "https://blog1.com", likes: 1 },
   { id: 2, title: "Blog No 2", author: "User Two", url: "https://blog2.com", likes: 2 },
@@ -21,7 +25,7 @@ const blogs = [
 ]
 
 // Tracks the next numeric ID when new blogs are added in later exercises.
-//let nextId = blogs.length + 1
+let nextId = blogs.length + 1
 
 // Export `getBlogs` so pages and Server Actions can read the blogs list.
 export const getBlogs = () => {
@@ -29,6 +33,16 @@ export const getBlogs = () => {
   return blogs
 }
 
-// export const addBlog = (content: string, important: boolean) => {
-//   blogs.push({ id: nextId++, content, important })
-// }
+// addBlog accepts a single `NewBlogItem` object (title, author, url). Initialises `id` and `likes`.
+export const addBlog = (blogData: NewBlogItem): Blog => {
+  // Construct a complete `Blog` object with a new `id` and `0` initial likes.
+  const newBlog: Blog = {
+    id: nextId++,
+    ...blogData,
+    likes: 0,
+  }
+  // Append the new `Blog` to the in-memory `blogs` array.
+  blogs.push(newBlog)
+  // Return the newly created blog.
+  return newBlog
+}

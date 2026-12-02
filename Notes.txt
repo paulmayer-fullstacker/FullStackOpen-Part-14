@@ -9,3 +9,19 @@ cd blogs-app
 
 # Start the local server at http://localhost:3000
 npm run dev
+
+# Terminate service:
+^C
+
+#Return to root dir:
+cd ..
+
+# Initialise git:
+git Init
+
+# Stage and Push:
+git add .
+git commit -m "Initialise FullStackOpen-Part-14 with blogs-app"
+git branch -M main
+git remote add origin https://github.com/paulmayer-fullstacker/FullStackOpen-Part-14.git
+git push -u origin main
