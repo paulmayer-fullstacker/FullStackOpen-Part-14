@@ -1,7 +1,7 @@
 // app/services/blogs.ts:
 
 // Define a `Blog` type TypeScript interface matching all required fields
-// (`id`, `title`, `author`, `url`, and `likes`).
+// (id, title, author, url, and likes).
 export interface Blog {
   // Unique numeric identifier for each blog item.
   id: number
@@ -9,7 +9,7 @@ export interface Blog {
   title: string
   // Author of the blog post.
   author: string
-  // Web URL (`https://...`) pointing to the blog post.
+  // Web URL (https://...) pointing to the blog post.
   url: string
   // Number of likes on the blog post.
   likes: number
@@ -27,21 +27,27 @@ const blogs = [
 // Tracks the next numeric ID when new blogs are added in later exercises.
 let nextId = blogs.length + 1
 
-// Export `getBlogs` so pages and Server Actions can read the blogs list.
+// Export getBlogs so pages and Server Actions can read the blogs list.
 export const getBlogs = () => {
   // Return the in-memory `blogs` array.
   return blogs
 }
 
-// addBlog accepts a single `NewBlogItem` object (title, author, url). Initialises `id` and `likes`.
+// Export getBlogById so dynamic blog pages (i.e., /blogs/[id]) can look up a single blog by id.
+export const getBlogById = (id: number) => {
+  // Search blogs for the first item whose numeric id matches; returns Blog or undefined.
+  return blogs.find((blog) => blog.id === id)
+}
+
+// addBlog accepts a single NewBlogItem object (title, author, url). Initialises `id` and `likes`.
 export const addBlog = (blogData: NewBlogItem): Blog => {
-  // Construct a complete `Blog` object with a new `id` and `0` initial likes.
+  // Construct a complete `Blog` object with a new `id` and 0 (zero) initial likes.
   const newBlog: Blog = {
     id: nextId++,
     ...blogData,
     likes: 0,
   }
-  // Append the new `Blog` to the in-memory `blogs` array.
+  // Append the new Blog to the in-memory blogs array.
   blogs.push(newBlog)
   // Return the newly created blog.
   return newBlog

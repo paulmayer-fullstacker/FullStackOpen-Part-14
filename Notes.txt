@@ -25,3 +25,15 @@ git commit -m "Initialise FullStackOpen-Part-14 with blogs-app"
 git branch -M main
 git remote add origin https://github.com/paulmayer-fullstacker/FullStackOpen-Part-14.git
 git push -u origin main
+
+## Test in Production Mode:
+# Stop `npm run dev` (Ctrl+C), then create an optimised production build
+npm run build
+
+# Start the production server (serves built output at http://localhost:3000)
+npm run start
+
+
+// Forces Next.js to render `/blogs` dynamically on each request in production
+// rather than serving a static build-time snapshot. At top of app/blogs/page.tsx, add:
+export const dynamic = "force-dynamic"

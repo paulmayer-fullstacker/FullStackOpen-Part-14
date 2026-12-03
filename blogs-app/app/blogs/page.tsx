@@ -1,11 +1,12 @@
 // app/blogs/page.tsx:
 
+// Import Link so clicking the link navigates to a new URL (/blogs or /blogs/[id]).
+import Link from "next/link"
 // Import `getBlogs` and the `Blog` type from the blogs service module.
 import { getBlogs, type Blog } from "../services/blogs"
 
 // Defines the `Blogs` Server Component for the `/blogs` route.
 const Blogs = () => {
-  // const blogs = getBlogs()
   // Retrieve the hardcoded list of blogs on the server.
   const blogs: Blog[] = getBlogs()
   // Render the heading and formatted list of blog items.
@@ -15,13 +16,9 @@ const Blogs = () => {
       <ul>
         {blogs.map(blog => (
           <li key={blog.id}>
-            {/* {blog.title} {blog.author} {blog.url} {blog.likes} */}
-            <strong>{blog.title}</strong> by <em>{blog.author}</em> — {" "}
-            {/* Make `blog.url` clickable as a link; opens in a new tab */}
-            {/* even though the target URL is a placeholder that goes nowhere. */}
-            <a href={blog.url} target="_blank" rel="noreferrer">
-              {blog.url}
-            </a>{" "}({blog.likes} likes)
+            {/* Wrap the blog title in `<Link>` pointing to `/blogs/[id]`. */}
+            <Link href={`/blogs/${blog.id}`}>{blog.title}</Link> by{" "}
+            <em>{blog.author}</em> — {blog.url} {" "} ({blog.likes} likes)
           </li>
         ))}
       </ul>
