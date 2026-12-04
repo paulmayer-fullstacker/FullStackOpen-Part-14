@@ -8,7 +8,8 @@ import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 // Import `addBlog` and NewBlogItem type from the blogs service layer two directories up (`app/services/blogs`).
 // Import `NewBlogItem` allows TypeScript checks the object shape/type passed to `addBlog`.
-import { addBlog, type NewBlogItem } from "../services/blogs"
+// Also import `incrementLikes` from the blogs service layer to increment a blog's likes by 1.
+import { addBlog, type NewBlogItem, incrementLikes } from "../services/blogs"
 // import { addBlog } from "@/app/services/blogs" // Alternative path.
 
 // Define and export an asynchronous `createBlog` Server Action that receives submitted form fields automatically as a `FormData` object.
@@ -30,6 +31,17 @@ export const createBlog = async (formData: FormData) => {
   // Trigger a server redirect to `/blogs`. 
   redirect("/blogs")
   // Note: Calling `redirect()` throws a Next.js redirect error internally. So, code placed after it will not run.
+}
+// Export incrementBlogLikes Server Action triggered by the like form submission on `/blogs/[id]`.
+export const incrementBlogLikes = async (formData: FormData) => {
+  // Extract the id from the hidden form input and convert it from string to number.
+  const id = Number(formData.get("id"))
+  // Call incrementLikes(id) to increment the target blog's like count in the service layer.
+  incrementLikes(id)
+  // Revalidate the individual blog route so its updated like count renders in production.
+  revalidatePath(`/blogs/${id}`)
+  // Revalidate the main `/blogs` list route so both views stay in sync.
+  revalidatePath("/blogs")
 }
 
 // As a rule of thumb: whenever a Server Action modifies data that affects a page,

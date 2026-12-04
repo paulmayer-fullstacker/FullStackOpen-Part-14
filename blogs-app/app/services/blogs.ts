@@ -52,3 +52,14 @@ export const addBlog = (blogData: NewBlogItem): Blog => {
   // Return the newly created blog.
   return newBlog
 }
+
+// Export incrementLikes so the 'like' Server Action can increment a blog's like count by 1.
+export const incrementLikes = (id: number) => {
+  // Find the target blog by numeric id in the in-memory `blogs` array.
+  const likedBlog = blogs.find((blog) => blog.id === id)
+  // if target blog exists,
+  if (likedBlog) {
+    // increment its likes. Alternative: likedBlog.likes += 1
+    likedBlog.likes++
+  }
+}
