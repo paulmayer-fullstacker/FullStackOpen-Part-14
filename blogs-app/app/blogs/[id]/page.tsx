@@ -3,7 +3,7 @@
 
 // Import Suspense so params is awaited inside a Suspense boundary.
 import { Suspense } from "react"
-// Import notFound to trigger a 404 (or custome page if defined), when a blog ID isn't found.
+// Import notFound to trigger a 404 (or custom page if defined), when a blog ID isn't found.
 import { notFound } from "next/navigation"
 // Import getBlogById and Blog type from the blogs service layer.
 import { getBlogById, type Blog } from "../../services/blogs"
@@ -20,7 +20,7 @@ const BlogPage = ({ params }: { params: Promise<{ id: string }> }) => {
     // (such as an `async` component awaiting runtime `params`), React pauses only
     // that subtree and immediately shows the `fallback` UI (`<p>Loading blog...</p>`)
     // until the child resolves.
-    <Suspense fallback={<p>Loading blog...</p>}>
+    <Suspense fallback={<p>Loading blog details...</p>}>
         {/* Pass the unresolved `params` Promise into `BlogById` so `await params`
           happens inside the `<Suspense>` boundary rather than above it. */}
       <BlogById params={params} />
@@ -30,7 +30,7 @@ const BlogPage = ({ params }: { params: Promise<{ id: string }> }) => {
 
 // Async child component that awaits params and renders the individual blog, identified by id.
 const BlogById = async ({ params }: { params: Promise<{ id: string }> }) => {
-  // // Temporary test pause (3sec)/ Allow us to see <Suspense fallback={<p>Loading blog...</p>}>.
+  // // Temporary test pause (3sec)/ Allow us to see <Suspense fallback={<p>Loading blog details...</p>}>.
   // await new Promise((resolve) => setTimeout(resolve, 3000))
   // Await the params Promise. Then destructure the dynamic [id] segment (always a string from the URL).
   const { id } = await params
@@ -61,7 +61,7 @@ const BlogById = async ({ params }: { params: Promise<{ id: string }> }) => {
   )
 }
 
-// Export BlogPage as default for the /blogs/[id]. route.
+// Export BlogPage as default for the /blogs/[id] route.
 export default BlogPage
 
 /*
