@@ -90,6 +90,14 @@ npm install --save-dev dotenv postgres
 npx drizzle-kit generate
 npx drizzle-kit migrate
 
+## drizzle-kit generate compares the current TypeScript schema (in db/schema.ts) against the previously generated migrations and produces a new SQL migration file in the drizzle directory
+## drizzle-kit migrate connects to the database and executes any migration files that have not yet been applied.
+## The workflow for a schema change is always the same:
+### Modify your TypeScript schema in app/db/schema.ts
+### Run npx drizzle-kit generate to create a new migration file
+### Review the generated SQL to make sure it looks correct
+### Run npx drizzle-kit migrate to apply the migration to your database
+
 npx drizzle-kit studio
 ## This opens Drizzle Studio, a visual database browser to address https://local.drizzle.studio where we can see our notes table and its columns.
 
