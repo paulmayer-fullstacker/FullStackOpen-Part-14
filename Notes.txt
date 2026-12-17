@@ -71,3 +71,56 @@ const Blogs = () => {
   // sorted array without mutating the original blogs array.
   const blogsLikeDesc = blogs.toSorted(compareDesc((blog) => blog.likes))
   // When multiple blogs have ties like counts, .toSorted() maintains the original relative order (stable sort), as returned by getBlogs().
+
+
+  Deployed to Vercel:
+  https://full-stack-open-part-14.vercel.app/blogs
+
+  https://vercel.com/paulmayer/full-stack-open-part-14
+
+# Postgresql URL for Vercel deployment (in .env.local):
+DATABASE_URL=postgresql://neondb_owner:npg_f4JUjTNXEx9V@ep-wandering-field-bjju9d66-pooler.c-3.eu-west-2.aws.neon.tech/neondb?channel_binding=require&sslmode=require
+
+Install and Setup Drizzle (in /blogs-app):
+npm install drizzle-orm @neondatabase/serverless
+npm install -D drizzle-kit
+
+npm install --save-dev dotenv postgres
+
+npx drizzle-kit generate
+npx drizzle-kit migrate
+
+npx drizzle-kit studio
+## This opens Drizzle Studio, a visual database browser to address https://local.drizzle.studio where we can see our notes table and its columns.
+
+or
+
+node -e 'require("dotenv").config({ path: ".env.local" }); const { neon } = require("@neondatabase/serverless"); const sql = neon(process.env.DATABASE_URL); sql`SELECT * FROM blogs`.then(console.table);'
+
+or if psql is installed:
+
+source <(grep '^DATABASE_URL=' .env.local) && psql "$DATABASE_URL" -c "SELECT * FROM blogs;"
+
+
+
+Blogs-db:
+process.env.DATABASE_URL;
+process.env.DATABASE_URL_UNPOOLED;
+process.env.NEON_AUTH_BASE_URL;
+process.env.NEON_AUTH_JWKS_URL;
+process.env.NEON_DATA_API_URL;
+process.env.NEON_PROJECT_ID;
+process.env.PGDATABASE;
+process.env.PGHOST;
+process.env.PGHOST_UNPOOLED;
+process.env.PGPASSWORD;
+process.env.PGUSER;
+process.env.POSTGRES_DATABASE;
+process.env.POSTGRES_HOST;
+process.env.POSTGRES_PASSWORD;
+process.env.POSTGRES_PRISMA_URL;
+process.env.POSTGRES_URL;
+process.env.POSTGRES_URL_NO_SSL;
+process.env.POSTGRES_URL_NON_POOLING;
+process.env.POSTGRES_USER;
+process.env.VITE_NEON_AUTH_URL;

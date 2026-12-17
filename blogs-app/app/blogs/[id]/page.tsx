@@ -34,9 +34,9 @@ const BlogById = async ({ params }: { params: Promise<{ id: string }> }) => {
   // await new Promise((resolve) => setTimeout(resolve, 3000))
   // Await the params Promise. Then destructure the dynamic [id] segment (always a string from the URL).
   const { id } = await params
-  // Cast id string as number. Then get blog with that numeric id.
-  const blog: Blog | undefined = getBlogById(Number(id))
-
+  // getBlogById() now queries Neon via Drizzle and returns Promise<Blog | undefined>. Thus, await.
+  const blog: Blog | undefined = await getBlogById(Number(id))  // Cast id string as number. Then get blog with that numeric id.
+ 
   if (!blog) {
     // notFound() throws a special error that Next.js catches and then renders 
     // the nearest not-found.tsx file, or a default 404 page if none exists.

@@ -38,8 +38,9 @@ const FilteredBlogsList = async ({
   // // Temporary test pause (2sec)/ Allow us to see <Suspense fallback={<p>Loading blogs list...</p>}> during search/navigation.
   //await new Promise((resolve) => setTimeout(resolve, 2000))
 
-  // Retrieve the in-memory list of blogs on the server as blogs array.
-  const blogs: Blog[] = getBlogs()
+  // getBlogs() is now an async Drizzle query returning Promise<Blog[]>. Thus, await.
+  // Because this is inside <Suspense>, dynamic database reads are handled cleanly per request.
+  const blogs: Blog[] = await getBlogs()
   // Normalise filter: trim leading/trailing spaces and lowercase for case-insensitive matching.
   // Defaults to `""` when filter is undefined (e.g. visiting /blogs directly).
   const normalisedSearchRequest = filter?.trim().toLowerCase() ?? ""

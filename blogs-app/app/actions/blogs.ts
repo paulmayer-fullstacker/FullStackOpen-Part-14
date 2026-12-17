@@ -23,8 +23,8 @@ export const createBlog = async (formData: FormData) => {
     // Get the `url` input from `FormData`.
     url: String(formData.get("url") ?? ""),
   }
-  // Pass `newBlog` (a NewBlogItem) into `addBlog`, which adds `id` and `likes: 0`.
-  addBlog(newBlog)
+  // await addBlog() so the INSERT into Postgres completes before revalidating and redirecting.
+  await addBlog(newBlog) // Pass newBlog (a NewBlogItem) into addBlog, which adds id and likes: 0.
   // Invalidate the cached version of the /blogs page. On the next request to that route (redirect),
   // Next.js will re-render it with fresh data instead of serving the stale build-time version.
   revalidatePath("/blogs")
@@ -37,7 +37,8 @@ export const incrementBlogLikes = async (formData: FormData) => {
   // Extract the id from the hidden form input and convert it from string to number.
   const id = Number(formData.get("id"))
   // Call incrementLikes(id) to increment the target blog's like count in the service layer.
-  incrementLikes(id)
+  // await incrementLikes() so the UPDATE in Postgres finishes before revalidating paths.
+  await incrementLikes(id)
   // Revalidate the individual blog route so its updated like count renders in production.
   revalidatePath(`/blogs/${id}`)
   // Revalidate the main `/blogs` list route so both views stay in sync.
