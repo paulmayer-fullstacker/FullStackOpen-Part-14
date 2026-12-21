@@ -15,8 +15,8 @@ const UsersList = async () => {
     <ul>
       {users.map((user) => (
         <li key={user.id}>
-          {/* Links each user's name to /users/[id]. */}
-          <Link href={`/users/${user.id}`}>{user.name}</Link>
+          {/* Links each user's name to /users/[username]. */}
+          <Link href={`/users/${user.username}`}>{user.name}</Link>
         </li>
       ))}
     </ul>
