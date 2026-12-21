@@ -22,6 +22,8 @@ export const createBlog = async (formData: FormData) => {
     author: String(formData.get("author") ?? ""),
     // Get the `url` input from `FormData`.
     url: String(formData.get("url") ?? ""),
+    // Temporary fix until we implement user login, at which point we will know the user id.
+    userId: Number(formData.get("userId") || 1),
   }
   // await addBlog() so the INSERT into Postgres completes before revalidating and redirecting.
   await addBlog(newBlog) // Pass newBlog (a NewBlogItem) into addBlog, which adds id and likes: 0.

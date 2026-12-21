@@ -30,6 +30,9 @@ export default function RootLayout({
           {" | "}
           <Link href="/blogs">blogs</Link>
           {" | "}
+          {/* Link to the users list page at '/users'. */}
+          <Link href="/users">users</Link>
+          {" | "}
           <Link href="/blogs/new">create new</Link>
         </nav>
         {children}
