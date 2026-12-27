@@ -35,8 +35,14 @@ export default function NavBar() {
           </button>
         </>
       ) : (
-        // Redirect unauthenticated visitors to the custom /login page, configured in auth.ts.
-        <Link href="/login">login</Link>
+        // Wrap multiple links in a React Fragment (<>...</>) because a ternary branch must return a single parent element.
+        <>
+          {/* Redirect unauthenticated visitors to the custom /login page, configured in auth.ts.*/}
+          <Link href="/login">login</Link>
+          {" | "}
+          {/* Direct unauthenticated visitors to the /register page to create a new account. */}
+          <Link href="/register">register</Link>
+        </>
       )}
     </nav>
   )
