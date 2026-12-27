@@ -1,4 +1,4 @@
-// app/db/index.ts:
+// db/index.ts:
 
 // Import Drizzle's Neon HTTP driver for serverless Postgres connections over HTTP.
 import { drizzle } from "drizzle-orm/neon-http"

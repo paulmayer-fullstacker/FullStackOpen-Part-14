@@ -11,9 +11,16 @@ import { revalidatePath } from "next/cache"
 // Also import `incrementLikes` from the blogs service layer to increment a blog's likes by 1.
 import { addBlog, type NewBlogItem, incrementLikes } from "../services/blogs"
 // import { addBlog } from "@/app/services/blogs" // Alternative path.
+// Server-side NextAuth helper to verify the caller has an active JWT session.
+import { auth } from "@/auth"
 
 // Define and export an asynchronous `createBlog` Server Action that receives submitted form fields automatically as a `FormData` object.
 export const createBlog = async (formData: FormData) => {
+  // NEW: Guard the Server Action on the server before reading fields or inserting a blog.
+  const session = await auth()
+  if (!session) {
+    redirect("/login")
+  }
   // Build the `NewBlogItem` object (title, author, url) expected by `addBlog`.
   const newBlog: NewBlogItem = {
     // Record the `title` input from `FormData` cast as string.
@@ -22,14 +29,15 @@ export const createBlog = async (formData: FormData) => {
     author: String(formData.get("author") ?? ""),
     // Get the `url` input from `FormData`.
     url: String(formData.get("url") ?? ""),
-    // Temporary fix until we implement user login, at which point we will know the user id.
-    userId: Number(formData.get("userId") || 1),
   }
   // await addBlog() so the INSERT into Postgres completes before revalidating and redirecting.
   await addBlog(newBlog) // Pass newBlog (a NewBlogItem) into addBlog, which adds id and likes: 0.
   // Invalidate the cached version of the /blogs page. On the next request to that route (redirect),
   // Next.js will re-render it with fresh data instead of serving the stale build-time version.
   revalidatePath("/blogs")
+  // Also invalidate /users, so author blog counts stay in sync after creation.
+  revalidatePath("/users")
+  
   // Trigger a server redirect to `/blogs`. 
   redirect("/blogs")
   // Note: Calling `redirect()` throws a Next.js redirect error internally. So, code placed after it will not run.

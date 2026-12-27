@@ -7,11 +7,14 @@ The children prop receives the content of the current page (i.e., the component 
 Layouts persist across navigations and do not re-render. Ideal for shared elements like nav bars and footers.
 */
 
-// Imports `Link` for client-side navigation between App Router pages.
-import Link from "next/link"
-// Imports `React` type namespace so `React.ReactNode` is explicitly available.
+// Imports `React` type namespace so 'React.ReactNode' is explicitly available.
 import type React from "react"
-// Defines the root layout component that wraps every route in `app/`.
+// Client wrapper that exposes NextAuth session context to Client Components via useSession().
+import AuthSessionProvider from "./components/SessionProvider"
+// Shared navigation bar that conditionally renders login/logout UI based on the session.
+import NavBar from "./components/NavBar"
+
+// Defines the root layout component that wraps every route in app/.
 export default function RootLayout({
   // 
   children,
@@ -25,17 +28,11 @@ export default function RootLayout({
     // Set the document language to English.
      <html lang="en">
       <body>
-        <nav>
-          <Link href="/">home</Link>
-          {" | "}
-          <Link href="/blogs">blogs</Link>
-          {" | "}
-          {/* Link to the users list page at '/users'. */}
-          <Link href="/users">users</Link>
-          {" | "}
-          <Link href="/blogs/new">create new</Link>
-        </nav>
-        {children}
+        {/* Provides client-side session state to both NavBar and nested pages/components. */}
+        <AuthSessionProvider>
+          <NavBar />
+          {children}
+        </AuthSessionProvider>
       </body>
     </html>
   )

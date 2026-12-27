@@ -1,4 +1,4 @@
-// app/db/schema.ts:
+// db/schema.ts:
 
 // Import PostgreSQL column builders from Drizzle ORM.
 import { pgTable, serial, text, integer } from "drizzle-orm/pg-core"
@@ -13,6 +13,8 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   // Display name shown on /users and /users/[username].
   name: text("name").notNull(),
+  // Store user's hashed password. Default "" lets us add the column to an existing table without violating notNull.
+  passwordHash: text("password_hash").notNull().default(""),
 })
 
 // Define the `blogs` PostgreSQL table schema and export it for queries and migrations.
