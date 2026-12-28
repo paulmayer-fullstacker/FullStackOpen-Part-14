@@ -110,6 +110,18 @@ or if psql is installed:
 source <(grep '^DATABASE_URL=' .env.local) && psql "$DATABASE_URL" -c "SELECT * FROM blogs;"
 
 
+### Authentication:
+
+npm install next-auth@beta bcryptjs && npm install -D @types/bcryptjs
+
+npx drizzle-kit generate
+npx drizzle-kit migrate
+
+
+Populate legacy user with new password:
+npx tsx set-password.ts mluukkai secretpassword
+
+
 
 Blogs-db:
 process.env.DATABASE_URL;
