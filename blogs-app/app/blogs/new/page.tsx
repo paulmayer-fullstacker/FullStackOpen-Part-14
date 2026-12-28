@@ -2,47 +2,83 @@
 
 // Mark as a Client Component, required as it uses the useActionState React hook.
 "use client"
-// Import Reacts useActionState hook to manage Server Action state and inline validation errors.
+// Import React's useActionState hook to manage Server Action state and inline validation errors.
 import { useActionState } from "react"
 //import { createBlogs } from "../../actions/blogs"   // See alternative path below:
 // create-next-app sets up @/* pointing to the project root in tsconfig.json.
-// Import the createBlog Server Action to wire into useActionState.
-import { createBlog } from "@/app/actions/blogs"
+// Import the createBlog Server Action to wire into useActionState, 
+// and CreateBlogState so the initial state matches the Server Action's return shape.
+import { createBlog, type CreateBlogState } from "@/app/actions/blogs"
+
+// Initial state before the first form submission.
+const initialState: CreateBlogState = {
+  errors: {},
+  values: { title: "", author: "", url: "" },
+}
 
 const NewBlog = () => {
-  // state: holds the latest value returned by createBlog (initially { error: "" }).
-  // formAction: a wrapped version of createBlog that updates state when the form is submitted.
-  const [state, formAction] = useActionState(createBlog, { error: "" })
+  // state holds { errors, values } after a failed submit. formAction wraps createBlog.
+  const [state, formAction] = useActionState(createBlog, initialState)
   return (
     <div>
       <h2>Create a new blog</h2>
+      {/* Pass formAction so React stores returned { errors, values } in state without reloading. */}
       <form action={formAction}>
         <div>
-          <label>
-            Title
-            {/* Client-side HTML validation: blocks empty or <5 char submissions in the browser before hitting the server. */}
-            <input type="text" name="title" required minLength={5} />
-          </label>
+          {/* Pair htmlFor with id for the title field. */}
+          <label htmlFor="title">Title</label>
+           {/* id links to the label, name keys FormData, and defaultValue refills the title after a failed submit. */}
+          <input
+            id="title"
+            type="text"
+            name="title"
+            required
+            minLength={5}
+            defaultValue={state.values?.title}
+          />
+          {/* Render the title-specific validation message directly beneath the title field. */}
+          {state.errors?.title && (
+            <p style={{ color: "red" }}>{state.errors.title}</p>
+          )}
         </div>
         <div>
-          <label>
-            Author
-            {/* Send the value in FormData key "author" with client-side required + minLength(5) checks. */}
-            <input type="text" name="author" required minLength={5} />
-          </label>
+          {/* Pair htmlFor with id for the author field. */}
+          <label htmlFor="author">Author</label>
+          {/* defaultValue restores the submitted author if validation fails. */}
+          <input
+            id="author"
+            type="text"
+            name="author"
+            required
+            minLength={5}
+            defaultValue={state.values?.author}
+          />
+          {/* Render the author-specific validation message directly beneath the author field. */}
+          {state.errors?.author && (
+            <p style={{ color: "red" }}>{state.errors.author}</p>
+          )}
         </div>
         <div>
-          <label>
-            URL
-            <input type="text" name="url" required minLength={5} />
-          </label>
+          {/* Pair htmlFor with id for the URL field. */}
+          <label htmlFor="url">URL</label>
+           {/* id links to the label, name keys FormData, and defaultValue refills the url after a failed submit. */}
+          <input
+            id="url"
+            type="text"
+            name="url"
+            required
+            minLength={5}
+            defaultValue={state.values?.url}
+          />
+          {/* Render the URL-specific validation message directly beneath the URL field. */}
+          {state.errors?.url && (
+            <p style={{ color: "red" }}>{state.errors.url}</p>
+          )}
         </div>
         <div>
-          {/* Submit triggers formAction with all named inputs packaged into a FormData object. */}
-            <button type="submit">Create</button>
+          {/* Clicking submit invokes formAction with all named inputs packaged into FormData. */}
+          <button type="submit">Create</button>
         </div>
-        {/* if state.error non-empty: render the server-side validation message inline (red). */}
-        {state.error && <p style={{ color: "red" }}>{state.error}</p>}
       </form>
     </div>
   )
@@ -52,8 +88,8 @@ export default NewBlog
 
 /* NewBlogItem data flow:
 app/blogs/new/page.tsx  --->  app/actions/blogs.ts  --->  app/services/blogs.ts
-   (form inputs)              (Server Action reads        (addBlog adds id and
-                                FormData & builds            likes to create
-                                 NewBlogItem object         complete blog, and
-                                using createBlog())       pushes onto blogs array)
+   (form inputs via           (Server Action validates      (addBlog inserts the
+    useActionState /           FormData, returns { errors,   new blog into Postgres
+    formAction, retains        values } on failure or        with likes: 0)
+    defaultValue)              builds NewBlogItem)
  */

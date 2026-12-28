@@ -14,14 +14,36 @@ import { addBlog, type NewBlogItem, incrementLikes } from "../services/blogs"
 // Server-side NextAuth helper to verify the caller has an active JWT session.
 import { auth } from "@/auth"
 
+// TypeScript type alias (compile-time structure only - creates no runtime object).
+// Describes an object whose optional properties hold per-field error messages returned by createBlog.
+export type BlogFormErrors = {
+  // Optional (`?`) because a valid field won't have an error message attached.
+  title?: string
+  author?: string
+  url?: string
+}
+
+// TypeScript type for the state managed by useActionState and returned on validation failure from createBlog.
+export type CreateBlogState = {
+  // Optional (?) map of field-level error strings (e.g. { author: "Must be at least 5 characters" }).
+  errors?: BlogFormErrors
+  // Optional (?) snapshot of the submitted form inputs so defaultValue can preserve them after an error.
+  values?: {
+    title: string
+    author: string
+    url: string
+  }
+}
+
 // Define and export an asynchronous createBlog Server Action compatible with useActionState.
 export const createBlog = async (
   // It receives prevState (the previous returned state, unused here) first, then the submitted FormData.
-  prevState: { error: string },
+  prevState: CreateBlogState,
   formData: FormData
 ) => {
-  // Guard the Server Action on the server before reading fields or inserting a blog.
+  // Verify the caller's session on the server before reading form fields or writing to Postgres.
   const session = await auth()
+  // Guard clause: if no logged in session, redirect to login.
   if (!session) {
     redirect("/login")
   }
@@ -29,16 +51,24 @@ export const createBlog = async (
   const title = String(formData.get("title") ?? "").trim()
   const author = String(formData.get("author") ?? "").trim()
   const url = String(formData.get("url") ?? "").trim()
-  // Server-side validation: return an error object if any field is empty or shorter than 5 chars.
+
+  // errors object collecting per-field validation errors.
+  const errors: BlogFormErrors = {}
+
+   // Server-side validation: update errors.title with the title validation error message
   if (!title || title.length < 5) {
-    return { error: "Blog title must be at least 5 characters long" }
+    errors.title = "Blog title must be at least 5 characters long"
   }
-  //  Server-side validation: return an error object so useActionState can display it inline.
+  //  Server-side validation: update errors.author
   if (!author || author.length < 5) {
-    return { error: "Blog author must be at least 5 characters long" }
+    errors.author = "Blog author must be at least 5 characters long"
   }
   if (!url || url.length < 5) {
-    return { error: "Blog URL must be at least 5 characters long" }
+    errors.url = "Blog URL must be at least 5 characters long"
+  }
+  // Return both errors object and the submitted values so inputs retain the submitted user input.
+  if (Object.keys(errors).length > 0) {
+    return { errors, values: { title, author, url } }
   }
   // Build the NewBlogItem object (title, author, url) expected by addBlog().
   const newBlog: NewBlogItem = {
