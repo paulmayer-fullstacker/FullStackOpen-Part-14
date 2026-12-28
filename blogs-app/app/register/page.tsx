@@ -41,7 +41,7 @@ export default function RegisterPage() {
         <button type="submit">Register</button>
       </form>
 
-      {/* Link was imported in the course material but nor used. Here is a use: */}
+      {/* Link was imported in the course material but not used. Here is a use: */}
       <p>
         Already have an account? <Link href="/login">Login</Link>
       </p>
