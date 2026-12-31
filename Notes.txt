@@ -121,6 +121,11 @@ npx drizzle-kit migrate
 Populate legacy user with new password:
 npx tsx set-password.ts mluukkai secretpassword
 
+Pre Deployment:
+npx tsc --noEmit
+npm run build
+
+
 
 
 Blogs-db:
